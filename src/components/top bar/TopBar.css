@@ -1,0 +1,96 @@
+.macos-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 32px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  font-size: 14.5px;
+  line-height: 1;
+  user-select: none;
+  z-index: 1000;
+}
+
+.macos-topbar-left,
+.macos-topbar-right {
+  display: flex;
+  align-items: center;
+}
+
+.macos-topbar-left {
+  gap: 4px;
+}
+
+.macos-topbar-right {
+  gap: 6px;
+}
+
+.macos-topbar-item,
+.macos-topbar-icon-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1;
+  padding: 4px 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  transition: background 0.16s ease;
+}
+
+.macos-topbar-icon-btn {
+  padding: 4px 7px;
+}
+
+.macos-topbar-item:hover,
+.macos-topbar-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.macos-topbar-item.is-open,
+.macos-topbar-icon-btn.is-open {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.macos-apple-btn {
+  padding: 4px 8px;
+}
+
+.macos-apple-icon {
+  width: 15.5px;
+  height: 15.5px;
+  display: block;
+}
+
+.macos-app-name {
+  font-weight: 700;
+}
+
+.macos-status-icon {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.macos-battery-icon {
+  width: 24px;
+  height: 12.5px;
+}
+
+.macos-datetime {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: pre;
+  padding-right: 4px;
+}

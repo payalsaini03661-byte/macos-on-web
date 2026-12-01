@@ -1,0 +1,115 @@
+.dock-bar {
+  justify-content: center;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+.dock-items {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  height: 100%;
+  overflow: visible;
+}
+
+.dock-item {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  will-change: width, height, transform;
+}
+
+.dock-open-dot {
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.dock-item.is-open .dock-open-dot {
+  opacity: 1;
+}
+
+.dock-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+.dock-divider {
+  width: 1px;
+  height: 44px;
+  margin: 0 3px;
+  align-self: center;
+  background: rgba(255, 255, 255, 0.22);
+  flex-shrink: 0;
+}
+
+.dock-tooltip {
+  justify-content: center;
+  padding: 0 14px !important;
+  pointer-events: none !important;
+}
+
+.dock-tooltip-label {
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.dock-minimized-item.is-landing .dock-minimized-preview {
+  opacity: 0;
+}
+
+.dock-minimized-preview {
+  width: 84%;
+  height: 70%;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(46, 46, 50, 0.96) 0%, rgba(24, 24, 27, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.dock-minimized-preview::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 28%;
+  background: rgba(255, 255, 255, 0.08);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dock-minimized-badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 18px !important;
+  height: 18px !important;
+  object-fit: contain;
+  pointer-events: none;
+}

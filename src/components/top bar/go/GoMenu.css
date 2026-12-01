@@ -1,0 +1,91 @@
+.lg-glass-card.go-menu-card {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  padding: 7px 8px !important;
+  cursor: default !important;
+  color: rgba(255, 255, 255, 0.94);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.go-menu-row {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.94);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 400;
+  padding: 2.5px 8px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: background 0.14s ease;
+}
+
+.go-menu-row:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.go-menu-row:disabled {
+  color: rgba(255, 255, 255, 0.36);
+  cursor: default;
+}
+
+.go-menu-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.go-menu-icon {
+  width: 13.5px;
+  height: 13.5px;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.go-menu-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.go-menu-indent {
+  width: 13.5px;
+  flex-shrink: 0;
+}
+
+.go-menu-shortcut {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.45);
+  letter-spacing: 0.04em;
+}
+
+.go-menu-chevron {
+  width: 12px;
+  height: 12px;
+  color: rgba(255, 255, 255, 0.72);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.go-menu-chevron svg {
+  width: 100%;
+  height: 100%;
+}
+
+.go-menu-divider {
+  height: 1px;
+  background: rgba(160, 160, 168, 0.16);
+  margin: 2.5px 8px;
+}

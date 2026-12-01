@@ -1,0 +1,109 @@
+.lg-glass-card.file-menu-card {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  padding: 7px 8px !important;
+  cursor: default !important;
+  color: rgba(255, 255, 255, 0.94);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.file-menu-row {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.94);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 400;
+  padding: 2.5px 8px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: background 0.14s ease;
+}
+
+.file-menu-row:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.file-menu-row:disabled {
+  color: rgba(255, 255, 255, 0.36);
+  cursor: default;
+}
+
+.file-menu-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.file-menu-icon {
+  width: 13.5px;
+  height: 13.5px;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.file-menu-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.file-menu-shortcut {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.45);
+  letter-spacing: 0.04em;
+}
+
+.file-menu-chevron {
+  width: 12px;
+  height: 12px;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.file-menu-chevron svg {
+  width: 100%;
+  height: 100%;
+}
+
+.file-menu-divider {
+  height: 1px;
+  background: rgba(160, 160, 168, 0.16);
+  margin: 2.5px 8px;
+}
+
+.file-menu-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 2px;
+}
+
+.file-tag-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  opacity: 0.88;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+
+.file-tag-dot:hover {
+  transform: scale(1.18);
+  opacity: 1;
+}

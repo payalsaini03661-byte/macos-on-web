@@ -1,0 +1,58 @@
+.lg-glass-card.calendar-widget-card {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  padding: 14px 14px 12px !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.calendar-widget-month {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #ff453a;
+  margin-bottom: 6px;
+  padding-left: 2px;
+}
+
+.calendar-widget-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 3px;
+  text-align: center;
+  align-items: center;
+  justify-items: center;
+  flex: 1;
+}
+
+.calendar-widget-weekday {
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.52);
+  line-height: 16px;
+}
+
+.calendar-widget-day {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 19px;
+  color: rgba(255, 255, 255, 0.94);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.calendar-widget-day.is-weekend {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.calendar-widget-day.is-today {
+  background: #ff453a;
+  color: #ffffff;
+  font-weight: 700;
+}

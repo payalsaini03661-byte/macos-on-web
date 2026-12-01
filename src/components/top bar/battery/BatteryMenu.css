@@ -1,0 +1,103 @@
+.lg-glass-card.battery-menu-card {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  padding: 13px 14px !important;
+  cursor: default !important;
+  color: rgba(255, 255, 255, 0.94);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.battery-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+  line-height: 1.2;
+}
+
+.battery-menu-title {
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.96);
+}
+
+.battery-menu-percent {
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.battery-menu-sub {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.52);
+  margin-top: 3px;
+  line-height: 1.25;
+}
+
+.battery-menu-divider {
+  height: 1px;
+  background: rgba(160, 160, 168, 0.14);
+  margin: 7px 0;
+}
+
+.battery-menu-section-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.52);
+  margin-bottom: 6px;
+}
+
+.battery-menu-row-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.94);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  padding: 3px 4px;
+  margin: 0 -4px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  width: calc(100% + 8px);
+  text-align: left;
+  transition: background 0.18s ease;
+}
+
+.battery-menu-row-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.battery-lowpower-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.9);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.battery-lowpower-badge.is-active {
+  background: #ffcc00;
+  color: #1c1c1e;
+}
+
+.battery-lowpower-badge svg {
+  width: 15px;
+  height: 10px;
+}
+
+.battery-menu-settings {
+  font-size: 13px;
+  padding: 4px 6px;
+  margin: 0 -6px;
+  width: calc(100% + 12px);
+}

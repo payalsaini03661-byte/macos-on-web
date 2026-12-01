@@ -1,0 +1,98 @@
+.lg-glass-card.reminders-widget-card {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  padding: 13px 14px 12px !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.reminders-widget-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.reminders-widget-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #ff9f0a;
+}
+
+.reminders-widget-count {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.92);
+  font-variant-numeric: tabular-nums;
+}
+
+.reminders-widget-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.reminders-widget-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+
+.reminders-widget-check {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.34);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.reminders-widget-check svg {
+  width: 10px;
+  height: 10px;
+  color: #ffffff;
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.reminders-widget-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: rgba(255, 255, 255, 0.92);
+  transition: color 0.2s ease;
+}
+
+.reminders-widget-item.is-done .reminders-widget-check {
+  background: #ff9f0a;
+  border-color: #ff9f0a;
+}
+
+.reminders-widget-item.is-done .reminders-widget-check svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.reminders-widget-item.is-done .reminders-widget-label {
+  color: rgba(255, 255, 255, 0.42);
+  text-decoration: line-through;
+}

@@ -1,38 +1,58 @@
-# macOS Web (Chrome)
+# macOS on Web
 
-A macOS desktop interface for the web built with React, TypeScript, CSS, and Vite, featuring a transparent macOS menu bar and a WebGL Liquid Glass Control Center.
+A macOS desktop experience built for the browser using React, TypeScript, CSS, WebGL, and Vite.
+
+## Features
+
+- **Mac Startup Screen**: Boot sequence with Apple logo, progress bar, and startup chime (`MacStartup`).
+- **Desktop & Widgets**:
+  - Customizable wallpaper (`DesktopFolder` + System Settings wallpaper switcher)
+  - Desktop Calendar and Reminders widgets (`CalendarWidget`, `RemindersWidget`)
+- **Transparent Menu Bar (`TopBar`)**:
+  - Apple, Finder, File, Edit, View, Go, Window, and Help menus
+  - Spotlight search overlay (`Spotlight`)
+  - Wi-Fi and Battery status popovers (`WifiMenu`, `BatteryMenu`)
+  - WebGL Liquid Glass **Control Center** (`ControlCenter`) using custom WebGL shaders and backdrop blur (`webgl-blur.js`, `glass-card.js`, `pill.js`, `circle-button.js`)
+  - Live clock
+- **macOS Dock (`Dock`)**:
+  - App icons with magnification, running indicators, and minimized window previews
+  - Genie-style window minimize/restore animations (`genie.js`)
+- **Built-in Apps**:
+  - **Finder** (`FinderApp`)
+  - **Terminal** (`TerminalApp`)
+  - **Calculator** (`CalculatorApp`)
+  - **System Settings** (`SettingsApp`) — includes wallpaper selection
+
+## Tech Stack
+
+- **React 19** & **TypeScript**
+- **Vite** (build & dev server)
+- **Lucide React** (icons)
+- **WebGL** (Liquid Glass refraction & blur effects)
+- **oxlint** (linting)
 
 ## Project Structure
 
 ```text
+├── index.html
+├── mac-startup-chime-t2.mp3
 ├── wallpaper.png
-├── src/
-│   ├── App.tsx                         # Desktop shell rendering the wallpaper and TopBar
-│   ├── App.css
-│   ├── index.css
-│   └── components/
-│       └── top bar/
-│           ├── TopBar.tsx              # Transparent macOS menu bar + Control Center toggle
-│           ├── TopBar.css
-│           └── control centre/
-│               ├── ControlCenter.tsx   # Liquid Glass Control Center grid & controls
-│               ├── ControlCenter.css
-│               ├── dom-backdrop.js     # Captures live DOM underneath into a WebGL texture
-│               ├── pill.js             # WebGL Liquid Glass pill component
-│               ├── circle-button.js    # WebGL Liquid Glass circle button & card component
-│               ├── dom-backdrop.d.ts
-│               ├── pill.d.ts
-│               └── circle-button.d.ts
+├── vercel.json
+└── src/
+    ├── App.tsx                       # Desktop shell, window state, and app orchestration
+    ├── desktop-canvas.ts
+    └── components/
+        ├── boot/                     # MacStartup boot screen
+        ├── desktop/                  # DesktopFolder & wallpaper layer
+        ├── dock/                     # Dock, app icons, and genie minimize animation
+        ├── widgets/                  # CalendarWidget & RemindersWidget
+        ├── apps/
+        │   ├── finder/               # FinderApp
+        │   ├── terminal/             # TerminalApp
+        │   ├── calculator/           # CalculatorApp
+        │   └── settings/             # SettingsApp
+        └── top bar/                  # TopBar, Spotlight, Control Center, and menu popovers
 ```
-
-## How DOM Backdrop & Liquid Glass Work
-
-The Control Center uses `dom-backdrop.js` together with `pill.js` and `circle-button.js` so every glass pill and circle button refracts and blurs the real DOM content underneath:
-
-1. **Real DOM Underneath**: Render the wallpaper and underlying UI as normal HTML/CSS elements (for example, `<img className="desktop-wallpaper" src={wallpaper} alt="" />` in `src/App.tsx` rather than a CSS `background-image` alone, so `dom-backdrop.js` can synchronously inline the image data).
-2. **Backdrop Capture**: `createDomBackdrop()` clones the DOM (automatically ignoring glass overlays and `[data-lg-backdrop-ignore]`), inlines assets, and draws the viewport into an offscreen `<canvas>`, updating on DOM mutations, scroll, resize, and font load.
-3. **WebGL Refraction**: `onUpdate` passes the captured `backdropCanvas` to `setPillBackground(backdropCanvas)` and `setCircleButtonBackground(backdropCanvas)` so the glass shaders refract whatever is rendered underneath.
-4. **Top Bar**: `TopBar` uses `background: transparent` so all menu items, icons, and the live clock sit directly on the wallpaper. Clicking the Control Center icon mounts/unmounts `<ControlCenter />` and cleans up its WebGL instances and backdrop observers.
 
 ## Getting Started
 
@@ -41,8 +61,11 @@ npm install
 npm run dev
 ```
 
-## Build
+## Scripts
 
 ```bash
-npm run build
+npm run dev      # Start Vite development server
+npm run build    # Type-check with tsc and build for production
+npm run lint     # Run oxlint
+npm run preview  # Preview the production build locally
 ```

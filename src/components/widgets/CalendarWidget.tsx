@@ -9,8 +9,7 @@ import {
 import './CalendarWidget.css'
 
 const WIDGET_SIZE = 170
-const WIDGET_RIGHT = 16
-const WIDGET_GAP = 16
+const WIDGET_LEFT = 16
 const WIDGET_TOP = 46
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 
@@ -23,12 +22,13 @@ export function CalendarWidget() {
       width: WIDGET_SIZE,
       height: WIDGET_SIZE,
       radius: 26,
-      x: window.innerWidth - WIDGET_RIGHT - WIDGET_SIZE * 2 - WIDGET_GAP + WIDGET_SIZE * 0.5,
+      x: WIDGET_LEFT + WIDGET_SIZE * 0.5,
       y: WIDGET_TOP + WIDGET_SIZE * 0.5,
       initialAnim: 1,
       darkCard: true,
+      layer: 'desktop',
       draggable: true,
-      storageKey: 'calendar-widget-pos',
+      storageKey: 'calendar-widget-pos-left',
     })
 
     card.element.classList.add('calendar-widget-card')
@@ -84,20 +84,20 @@ export function CalendarWidget() {
 
       ctx.save()
       const grad = ctx.createLinearGradient(0, rect.top, 0, rect.bottom)
-      grad.addColorStop(0, 'rgb(33, 33, 37)')
-      grad.addColorStop(1, 'rgb(14, 14, 16)')
+      grad.addColorStop(0, 'rgba(33, 33, 37, 0.52)')
+      grad.addColorStop(1, 'rgba(14, 14, 16, 0.58)')
       ctx.fillStyle = grad
       ctx.beginPath()
       ctx.roundRect(rect.left, rect.top, rect.width, rect.height, 26)
       ctx.fill()
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)'
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)'
       ctx.lineWidth = 1
       ctx.stroke()
 
       const padX = 14
       const padTop = 14
-      ctx.font = '700 11px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif'
+      ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif'
       ctx.fillStyle = '#ff453a'
       ctx.textAlign = 'left'
       ctx.textBaseline = 'top'
@@ -111,13 +111,13 @@ export function CalendarWidget() {
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
 
-      ctx.font = '600 10px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif'
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.52)'
+      ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif'
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)'
       WEEKDAYS.forEach((d, c) => {
         ctx.fillText(d, gridLeft + colW * (c + 0.5), gridTop + rowH * 0.5)
       })
 
-      ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif'
+      ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif'
       for (let day = 1; day <= daysInMonth; day++) {
         const slot = firstDayIndex + day - 1
         const c = slot % 7
@@ -132,8 +132,7 @@ export function CalendarWidget() {
           ctx.fill()
           ctx.fillStyle = '#ffffff'
         } else {
-          ctx.fillStyle =
-            c === 0 || c === 6 ? 'rgba(255, 255, 255, 0.45)' : 'rgba(255, 255, 255, 0.94)'
+          ctx.fillStyle = c === 0 || c === 6 ? 'rgba(255, 255, 255, 0.65)' : '#ffffff'
         }
         ctx.fillText(String(day), cx, cy + 0.5)
       }

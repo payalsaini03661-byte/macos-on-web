@@ -41,7 +41,7 @@ function isAppId(name: string): name is AppId {
 }
 
 function App() {
-  const [booted, setBooted] = useState(false)
+  const [booted, setBooted] = useState(true)
   const [windows, setWindows] = useState<Record<AppId, AppWindowEntry>>(INITIAL_WINDOWS)
   const [focusedApp, setFocusedApp] = useState<AppId>('finder')
   const [wallpaperSrc, setWallpaperSrc] = useState<string>(defaultWallpaper)
@@ -108,7 +108,7 @@ function App() {
   return (
     <main className="macos-desktop">
       <DesktopFolder wallpaperSrc={wallpaperSrc} />
-      <TopBar />
+      <TopBar onOpenApp={handleDockAppClick} />
       <CalendarWidget />
       <RemindersWidget />
       <FinderApp {...makeHandlers('finder')} />

@@ -24,8 +24,8 @@ type DesktopItem = {
   y: number
 }
 
-function getRightGridAnchorX(_w: number) {
-  return RIGHT_MARGIN
+function getRightGridAnchorX(w: number) {
+  return Math.max(8, w - RIGHT_MARGIN - COL_W * 2 - COL_GAP)
 }
 
 function clampPosition(x: number, y: number, w: number, h: number) {

@@ -57,51 +57,63 @@ const genieFrag = `
 `;
 
 export function createGenieAnimator() {
-  const canvas = document.createElement("canvas");
-  canvas.setAttribute("data-lg-backdrop-ignore", "");
-  canvas.style.cssText =
-    "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:20;display:none;";
-  document.body.appendChild(canvas);
-
-  const gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false });
-
-  function compile(type, src) {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    return s;
-  }
-
-  const prog = gl.createProgram();
-  gl.attachShader(prog, compile(gl.VERTEX_SHADER, genieVert));
-  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, genieFrag));
-  gl.linkProgram(prog);
-  gl.useProgram(prog);
-
-  const buf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  const aPos = gl.getAttribLocation(prog, "a_pos");
-  gl.enableVertexAttribArray(aPos);
-  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-
-  const locs = {
-    res: gl.getUniformLocation(prog, "u_res"),
-    dpr: gl.getUniformLocation(prog, "u_dpr"),
-    winRect: gl.getUniformLocation(prog, "u_winRect"),
-    targetRect: gl.getUniformLocation(prog, "u_targetRect"),
-    progress: gl.getUniformLocation(prog, "u_progress"),
-    winTex: gl.getUniformLocation(prog, "u_winTex"),
-  };
-
-  const tex = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, tex);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-
+  let canvas = null;
+  let gl = null;
+  let prog = null;
+  let locs = null;
+  let tex = null;
   let rafId = null;
+
+  function ensureGL() {
+    if (gl) return true;
+
+    canvas = document.createElement("canvas");
+    canvas.setAttribute("data-lg-backdrop-ignore", "");
+    canvas.style.cssText =
+      "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:20;display:none;";
+    document.body.appendChild(canvas);
+
+    gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false });
+    if (!gl) return false;
+
+    function compile(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    }
+
+    prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, genieVert));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, genieFrag));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const aPos = gl.getAttribLocation(prog, "a_pos");
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    locs = {
+      res: gl.getUniformLocation(prog, "u_res"),
+      dpr: gl.getUniformLocation(prog, "u_dpr"),
+      winRect: gl.getUniformLocation(prog, "u_winRect"),
+      targetRect: gl.getUniformLocation(prog, "u_targetRect"),
+      progress: gl.getUniformLocation(prog, "u_progress"),
+      winTex: gl.getUniformLocation(prog, "u_winTex"),
+    };
+
+    tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+    return true;
+  }
 
   function renderWindowCanvas(winRect) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -150,6 +162,11 @@ export function createGenieAnimator() {
     if (rafId !== null) {
       cancelAnimationFrame(rafId);
       rafId = null;
+    }
+
+    if (!ensureGL()) {
+      if (onComplete) onComplete();
+      return;
     }
 
     const snap = snapshotCanvas || renderWindowCanvas(winRect);

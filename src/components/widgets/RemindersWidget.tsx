@@ -9,7 +9,8 @@ import {
 import './RemindersWidget.css'
 
 const WIDGET_SIZE = 170
-const WIDGET_RIGHT = 16
+const WIDGET_LEFT = 16
+const WIDGET_GAP = 16
 const WIDGET_TOP = 46
 
 const INITIAL_REMINDERS = [
@@ -26,12 +27,13 @@ export function RemindersWidget() {
       width: WIDGET_SIZE,
       height: WIDGET_SIZE,
       radius: 26,
-      x: window.innerWidth - WIDGET_RIGHT - WIDGET_SIZE + WIDGET_SIZE * 0.5,
+      x: WIDGET_LEFT + WIDGET_SIZE + WIDGET_GAP + WIDGET_SIZE * 0.5,
       y: WIDGET_TOP + WIDGET_SIZE * 0.5,
       initialAnim: 1,
       darkCard: true,
+      layer: 'desktop',
       draggable: true,
-      storageKey: 'reminders-widget-pos',
+      storageKey: 'reminders-widget-pos-left',
     })
 
     card.element.classList.add('reminders-widget-card')
@@ -94,14 +96,14 @@ export function RemindersWidget() {
 
       ctx.save()
       const grad = ctx.createLinearGradient(0, rect.top, 0, rect.bottom)
-      grad.addColorStop(0, 'rgb(33, 33, 37)')
-      grad.addColorStop(1, 'rgb(14, 14, 16)')
+      grad.addColorStop(0, 'rgba(33, 33, 37, 0.52)')
+      grad.addColorStop(1, 'rgba(14, 14, 16, 0.58)')
       ctx.fillStyle = grad
       ctx.beginPath()
       ctx.roundRect(rect.left, rect.top, rect.width, rect.height, 26)
       ctx.fill()
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)'
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)'
       ctx.lineWidth = 1
       ctx.stroke()
 
@@ -114,7 +116,7 @@ export function RemindersWidget() {
       ctx.fillText('Reminders', rect.left + padX, rect.top + padTop)
 
       ctx.font = '700 20px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif'
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)'
+      ctx.fillStyle = '#ffffff'
       ctx.textAlign = 'right'
       ctx.fillText(
         String(items.filter((it) => !it.done).length),
@@ -124,7 +126,7 @@ export function RemindersWidget() {
 
       ctx.textAlign = 'left'
       ctx.textBaseline = 'middle'
-      ctx.font = '500 12.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif'
+      ctx.font = '600 12.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif'
 
       items.forEach((item, idx) => {
         const cy = rect.top + padTop + 34 + idx * 27
@@ -136,12 +138,12 @@ export function RemindersWidget() {
           ctx.fillStyle = '#ff9f0a'
           ctx.fill()
         } else {
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)'
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)'
           ctx.lineWidth = 1.5
           ctx.stroke()
         }
 
-        ctx.fillStyle = item.done ? 'rgba(255, 255, 255, 0.42)' : 'rgba(255, 255, 255, 0.92)'
+        ctx.fillStyle = item.done ? 'rgba(255, 255, 255, 0.48)' : '#ffffff'
         ctx.fillText(item.text, rect.left + padX + 26, cy)
       })
       ctx.restore()

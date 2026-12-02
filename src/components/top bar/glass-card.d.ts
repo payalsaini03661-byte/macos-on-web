@@ -18,6 +18,8 @@ export function createGlassCard(options?: {
   visible?: boolean
   tintStrength?: number
   darkCard?: boolean
+  reverseZoom?: boolean
+  layer?: 'desktop' | 'overlay'
   draggable?: boolean
   storageKey?: string
   onClick?: () => void

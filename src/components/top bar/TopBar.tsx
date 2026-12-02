@@ -1,11 +1,11 @@
 import { useEffect, useId, useState } from 'react'
 import {
   History,
-  LayoutGrid,
   Monitor,
   Search,
   Wifi,
 } from 'lucide-react'
+import { AppSearch, MacAppsIcon } from './app-search/AppSearch'
 import { AppleMenu } from './apple/AppleMenu'
 import { BatteryMenu } from './battery/BatteryMenu'
 import { ControlCenter } from './control centre/ControlCenter'
@@ -18,7 +18,6 @@ import { HelpMenu } from './help/HelpMenu'
 import { ViewMenu } from './view/ViewMenu'
 import { WifiMenu } from './wifi/WifiMenu'
 import { WindowMenu } from './window/WindowMenu'
-import { createGlassCard } from './glass-card.js'
 import './TopBar.css'
 
 type LeftMenu = 'apple' | 'finder' | 'file' | 'edit' | 'view' | 'go' | 'window' | 'help'
@@ -28,6 +27,7 @@ type OpenMenu =
   | 'battery'
   | 'wifi'
   | 'spotlight'
+  | 'apps'
   | 'controlCenter'
   | null
 
@@ -56,14 +56,18 @@ function formatMacDateTime(date: Date): string {
   return `${weekday} ${month} ${day}  ${time}`
 }
 
-export function TopBar() {
+interface TopBarProps {
+  onOpenApp?: (appId: string) => void
+}
+
+export function TopBar({ onOpenApp }: TopBarProps) {
   const [now, setNow] = useState(() => new Date())
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null)
   const [menuLeft, setMenuLeft] = useState(0)
   const controlCenterMaskId = useId()
 
   const toggleAnchoredMenu = (
-    menu: Exclude<OpenMenu, null | 'controlCenter' | 'spotlight'>,
+    menu: Exclude<OpenMenu, null | 'controlCenter' | 'spotlight' | 'apps'>,
     el: HTMLButtonElement,
   ) => {
     setMenuLeft(el.getBoundingClientRect().left)
@@ -84,12 +88,14 @@ export function TopBar() {
     setOpenMenu((prev) => (prev === 'spotlight' ? null : 'spotlight'))
   }
 
+  const handleToggleApps = () => {
+    setOpenMenu((prev) => (prev === 'apps' ? null : 'apps'))
+  }
+
   useEffect(() => {
-    const warmupCard = createGlassCard({ visible: false, initialAnim: 0 })
     const id = window.setInterval(() => setNow(new Date()), 1000)
     return () => {
       window.clearInterval(id)
-      warmupCard.destroy()
     }
   }, [])
 
@@ -173,6 +179,16 @@ export function TopBar() {
       </div>
 
       <div className="macos-topbar-right">
+        <button
+          type="button"
+          className={`macos-topbar-icon-btn${openMenu === 'apps' ? ' is-open' : ''}`}
+          aria-label="App Search"
+          aria-expanded={openMenu === 'apps'}
+          onClick={handleToggleApps}
+        >
+          <MacAppsIcon className="macos-status-icon macos-apps-icon" />
+        </button>
+
         <button type="button" className="macos-topbar-icon-btn" aria-label="Display">
           <Monitor className="macos-status-icon" strokeWidth={1.8} aria-hidden="true" />
         </button>
@@ -226,10 +242,6 @@ export function TopBar() {
           <Search className="macos-status-icon" strokeWidth={2} aria-hidden="true" />
         </button>
 
-        <button type="button" className="macos-topbar-icon-btn" aria-label="Apps">
-          <LayoutGrid className="macos-status-icon" strokeWidth={1.85} aria-hidden="true" />
-        </button>
-
         <button
           type="button"
           className={`macos-topbar-icon-btn${openMenu === 'controlCenter' ? ' is-open' : ''}`}
@@ -275,8 +287,15 @@ export function TopBar() {
           {formatMacDateTime(now)}
         </button>
       </div>
-      <ControlCenter isOpen={openMenu === 'controlCenter'} />
-      <Spotlight isOpen={openMenu === 'spotlight'} onClose={() => setOpenMenu(null)} />
+      {openMenu === 'controlCenter' && <ControlCenter isOpen />}
+      {openMenu === 'spotlight' && (
+        <Spotlight isOpen onClose={() => setOpenMenu(null)} />
+      )}
+      <AppSearch
+        isOpen={openMenu === 'apps'}
+        onClose={() => setOpenMenu(null)}
+        onOpenApp={onOpenApp}
+      />
       {openMenu === 'apple' && <AppleMenu anchorLeft={menuLeft} />}
       {openMenu === 'battery' && <BatteryMenu anchorLeft={menuLeft} />}
       {openMenu === 'wifi' && <WifiMenu anchorLeft={menuLeft} />}

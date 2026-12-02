@@ -225,8 +225,14 @@ const fragmentSource = `
 `;
 
 let nextInstanceId = 1;
-const instances = new Set();
-let renderer = null;
+const instancesByLayer = {
+  desktop: new Set(),
+  overlay: new Set(),
+};
+const renderers = {
+  desktop: null,
+  overlay: null,
+};
 let bgSource = null;
 let stylesInjected = false;
 let resizeBound = false;
@@ -350,13 +356,15 @@ function defaultIconSVG(maskId) {
   `;
 }
 
-function initRenderer(preferredCanvas) {
-  if (renderer) return renderer;
+function initRenderer(preferredCanvas, layer = "overlay") {
+  const key = layer === "desktop" ? "desktop" : "overlay";
+  if (renderers[key]) return renderers[key];
 
   let canvas = preferredCanvas || null;
   if (!canvas) {
     canvas = document.createElement("canvas");
     canvas.className = "lg-card-canvas";
+    canvas.style.zIndex = key === "desktop" ? "1" : "20";
     document.body.appendChild(canvas);
   }
 
@@ -401,7 +409,7 @@ function initRenderer(preferredCanvas) {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
-  renderer = {
+  const rObj = {
     canvas,
     gl,
     program,
@@ -431,74 +439,88 @@ function initRenderer(preferredCanvas) {
     },
   };
 
+  renderers[key] = rObj;
+
   if (bgSource !== null) {
-    setGlassCardBackground(bgSource);
+    applyBackgroundToRenderer(rObj, key, bgSource);
   }
 
   if (!resizeBound) {
     resizeBound = true;
     window.addEventListener("resize", () => {
-      for (const inst of instances) {
-        inst._clamp();
+      for (const layerSet of Object.values(instancesByLayer)) {
+        for (const inst of layerSet) {
+          inst._clamp();
+        }
       }
       renderAll();
     });
   }
 
-  return renderer;
+  return rObj;
 }
 
-function uploadTexture(source, width, height, shouldRender = true) {
-  if (!renderer) return;
-  const { gl, bgTex } = renderer;
-  renderer.bgTexWidth = width || 1;
-  renderer.bgTexHeight = height || 1;
-  renderer.hasBgTex = 1;
+function uploadTextureToRenderer(r, layerKey, source, width, height, shouldRender = true) {
+  if (!r) return;
+  const { gl, bgTex } = r;
+  r.bgTexWidth = width || 1;
+  r.bgTexHeight = height || 1;
+  r.hasBgTex = 1;
   gl.bindTexture(gl.TEXTURE_2D, bgTex);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-  renderer.blurPipeline.runBlur(bgTex, renderer.bgTexWidth, renderer.bgTexHeight);
-  if (shouldRender) renderAll();
+  r.blurPipeline.runBlur(bgTex, r.bgTexWidth, r.bgTexHeight);
+  if (shouldRender) renderLayer(layerKey);
 }
 
-export function setGlassCardBackground(source) {
-  bgSource = source || null;
-  if (!renderer) return;
+function applyBackgroundToRenderer(r, layerKey, source) {
+  if (!r) return;
   if (!source) {
-    renderer.liveSource = null;
-    renderer.hasBgTex = 0;
-    renderAll();
+    r.liveSource = null;
+    r.hasBgTex = 0;
+    renderLayer(layerKey);
     return;
   }
   if (typeof source === "string") {
-    renderer.liveSource = null;
+    r.liveSource = null;
     const img = new Image();
-    img.onload = () => uploadTexture(img, img.naturalWidth, img.naturalHeight);
+    img.onload = () => uploadTextureToRenderer(r, layerKey, img, img.naturalWidth, img.naturalHeight);
     img.src = source;
     return;
   }
   if (source instanceof HTMLImageElement) {
-    renderer.liveSource = null;
+    r.liveSource = null;
     if (source.complete && source.naturalWidth) {
-      uploadTexture(source, source.naturalWidth, source.naturalHeight);
+      uploadTextureToRenderer(r, layerKey, source, source.naturalWidth, source.naturalHeight);
     } else {
-      source.addEventListener("load", () => uploadTexture(source, source.naturalWidth, source.naturalHeight), { once: true });
+      source.addEventListener(
+        "load",
+        () => uploadTextureToRenderer(r, layerKey, source, source.naturalWidth, source.naturalHeight),
+        { once: true }
+      );
     }
     return;
   }
   if (source instanceof HTMLCanvasElement || source instanceof HTMLVideoElement) {
-    renderer.liveSource = source instanceof HTMLVideoElement ? source : null;
+    r.liveSource = source instanceof HTMLVideoElement ? source : null;
     const w = source.width || source.videoWidth || 0;
     const h = source.height || source.videoHeight || 0;
     if (w > 0 && h > 0) {
-      uploadTexture(source, w, h);
+      uploadTextureToRenderer(r, layerKey, source, w, h);
     }
     return;
   }
-  renderer.liveSource = null;
+  r.liveSource = null;
   const w = source.width || 1;
   const h = source.height || 1;
-  uploadTexture(source, w, h);
+  uploadTextureToRenderer(r, layerKey, source, w, h);
+}
+
+export function setGlassCardBackground(source) {
+  bgSource = source || null;
+  for (const [layerKey, r] of Object.entries(renderers)) {
+    if (r) applyBackgroundToRenderer(r, layerKey, bgSource);
+  }
 }
 
 function smoothstepJS(edge0, edge1, x) {
@@ -512,16 +534,18 @@ function springOut(t) {
   return 1 - Math.pow(1 - t, 3.5) * Math.cos(t * 2.2);
 }
 
-function renderAll() {
-  if (!renderer) return;
-  if (renderer.liveSource) {
-    const lw = renderer.liveSource.width || renderer.liveSource.videoWidth || 0;
-    const lh = renderer.liveSource.height || renderer.liveSource.videoHeight || 0;
+function renderLayer(layerKey) {
+  const r = renderers[layerKey];
+  if (!r) return;
+  const layerInstances = instancesByLayer[layerKey];
+  if (r.liveSource) {
+    const lw = r.liveSource.width || r.liveSource.videoWidth || 0;
+    const lh = r.liveSource.height || r.liveSource.videoHeight || 0;
     if (lw > 0 && lh > 0) {
-      uploadTexture(renderer.liveSource, lw, lh, false);
+      uploadTextureToRenderer(r, layerKey, r.liveSource, lw, lh, false);
     }
   }
-  const { canvas, gl, program, buffer, posLoc, blurPipeline, locs, bgTex, bgTexWidth, bgTexHeight, hasBgTex } = renderer;
+  const { canvas, gl, program, buffer, posLoc, blurPipeline, locs, bgTex, bgTexWidth, bgTexHeight, hasBgTex } = r;
   const dpr = window.devicePixelRatio || 1;
   const vw = window.innerWidth;
   const vh = window.innerHeight;
@@ -557,11 +581,15 @@ function renderAll() {
 
   gl.enable(gl.SCISSOR_TEST);
 
-  for (const inst of instances) {
+  for (const inst of layerInstances) {
     if (!inst._visible) continue;
 
     const anim = inst._animProgress;
-    const baseScale = anim >= 1 ? 1 : 0.86 + 0.14 * springOut(anim);
+    const baseScale = anim >= 1
+      ? 1
+      : inst._reverseZoom
+        ? 1.08 - 0.08 * (1 - Math.pow(1 - anim, 2.2))
+        : 0.86 + 0.14 * springOut(anim);
     const scale = baseScale * inst._pulseScale;
     const { x, y } = inst._pos;
     const w = inst._width;
@@ -576,7 +604,7 @@ function renderAll() {
     const sw = Math.max(0, sx2 - sx1);
     const sh = Math.max(0, sy2 - sy1);
 
-    const contentAlpha = smoothstepJS(0.0, 0.35, anim);
+    const contentAlpha = inst._reverseZoom ? anim : smoothstepJS(0.0, 0.35, anim);
     inst._syncDOM(scale, contentAlpha);
 
     if (sw > 0 && sh > 0) {
@@ -593,6 +621,11 @@ function renderAll() {
   }
 
   gl.disable(gl.SCISSOR_TEST);
+}
+
+function renderAll() {
+  renderLayer("desktop");
+  renderLayer("overlay");
 }
 
 function resolveDimensions(props, curW, curH) {
@@ -657,8 +690,9 @@ export function createGlassCard(options = {}) {
   injectStyles();
   const id = nextInstanceId++;
   const maskId = `lg-card-slash-${id}`;
+  const layerKey = options.layer === "desktop" ? "desktop" : "overlay";
 
-  const r = initRenderer(options.canvas);
+  const r = initRenderer(options.canvas, layerKey);
   if (options.background !== undefined) {
     setGlassCardBackground(options.background);
   }
@@ -679,6 +713,7 @@ export function createGlassCard(options = {}) {
   } else {
     element = document.createElement("div");
     element.className = "lg-glass-card";
+    element.style.zIndex = layerKey === "desktop" ? "2" : "21";
 
     badgeEl = document.createElement("div");
     badgeEl.className = "lg-card-badge";
@@ -758,6 +793,7 @@ export function createGlassCard(options = {}) {
     _visible: options.visible !== false,
     _tintStrength: typeof options.tintStrength === "number" ? options.tintStrength : 1.0,
     _darkCard: options.darkCard ? 1.0 : 0.0,
+    _reverseZoom: Boolean(options.reverseZoom),
     _clamp() {
       const halfW = this._width * 0.5;
       const halfH = this._height * 0.5;
@@ -772,6 +808,9 @@ export function createGlassCard(options = {}) {
       element.style.borderRadius = `${this._radius}px`;
       element.style.opacity = String(contentAlpha);
       element.style.transform = `translate(-50%, -50%) scale(${scale})`;
+      element.style.filter = this._reverseZoom && this._animProgress < 0.999
+        ? `blur(${((1 - this._animProgress) * 10).toFixed(1)}px)`
+        : "";
       element.style.display = this._visible ? "flex" : "none";
     },
   };
@@ -873,14 +912,17 @@ export function createGlassCard(options = {}) {
       cancelAnimationFrame(state._animFrameId);
     }
     state._animProgress = 0;
+    const duration = state._reverseZoom ? 320 : ANIM_DURATION;
     const start = performance.now();
 
     function tick(now) {
-      state._animProgress = Math.min((now - start) / ANIM_DURATION, 1);
+      const t = Math.min((now - start) / duration, 1);
+      state._animProgress = state._reverseZoom ? 1 - Math.pow(1 - t, 3) : t;
       renderAll();
-      if (state._animProgress < 1) {
+      if (t < 1) {
         state._animFrameId = requestAnimationFrame(tick);
       } else {
+        state._animProgress = 1;
         state._animFrameId = null;
       }
     }
@@ -903,10 +945,11 @@ export function createGlassCard(options = {}) {
       return;
     }
 
+    const duration = state._reverseZoom ? 240 : EXIT_DURATION;
     const start = performance.now();
 
     function tick(now) {
-      const t = Math.min((now - start) / EXIT_DURATION, 1);
+      const t = Math.min((now - start) / duration, 1);
       state._animProgress = startAnim * Math.pow(1 - t, 2.2);
       renderAll();
       if (t < 1) {
@@ -1014,7 +1057,7 @@ export function createGlassCard(options = {}) {
     element.removeEventListener("pointermove", onPointerMove);
     element.removeEventListener("pointerup", onPointerUp);
     element.removeEventListener("pointercancel", onPointerUp);
-    instances.delete(state);
+    instancesByLayer[layerKey].delete(state);
     if (!options.element && element.parentNode) {
       element.parentNode.removeChild(element);
     }
@@ -1036,7 +1079,7 @@ export function createGlassCard(options = {}) {
     },
   };
 
-  instances.add(state);
+  instancesByLayer[layerKey].add(state);
 
   if (badgeEl && options.icon === undefined && !options.element && options.text === undefined && options.title === undefined) {
     applyIcon(badgeEl, undefined, maskId);

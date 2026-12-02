@@ -27,13 +27,13 @@ export function RemindersWidget() {
       width: WIDGET_SIZE,
       height: WIDGET_SIZE,
       radius: 26,
-      x: WIDGET_LEFT + WIDGET_SIZE + WIDGET_GAP + WIDGET_SIZE * 0.5,
-      y: WIDGET_TOP + WIDGET_SIZE * 0.5,
+      x: WIDGET_LEFT + WIDGET_SIZE * 0.5,
+      y: WIDGET_TOP + WIDGET_SIZE + WIDGET_GAP + WIDGET_SIZE * 0.5,
       initialAnim: 1,
       darkCard: true,
       layer: 'desktop',
       draggable: true,
-      storageKey: 'reminders-widget-pos-left',
+      storageKey: 'reminders-widget-pos-col',
     })
 
     card.element.classList.add('reminders-widget-card')

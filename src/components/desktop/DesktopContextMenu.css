@@ -1,0 +1,59 @@
+.lg-glass-card.desktop-context-card {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  padding: 6px !important;
+  cursor: default !important;
+  color: rgba(255, 255, 255, 0.94);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.desktop-context-row {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.94);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  padding: 4px 10px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: background 0.14s ease;
+}
+
+.desktop-context-row:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.desktop-context-row.is-disabled {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.desktop-context-chevron {
+  width: 12px;
+  height: 12px;
+  color: rgba(255, 255, 255, 0.72);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.desktop-context-chevron svg {
+  width: 100%;
+  height: 100%;
+}
+
+.desktop-context-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 4px 10px;
+}

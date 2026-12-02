@@ -294,9 +294,13 @@ function drawDesktopItem(
 
 interface DesktopFolderProps {
   wallpaperSrc?: string
+  onOpenContextMenu?: (pos: { x: number; y: number }) => void
 }
 
-export function DesktopFolder({ wallpaperSrc = wallpaper }: DesktopFolderProps) {
+export function DesktopFolder({
+  wallpaperSrc = wallpaper,
+  onOpenContextMenu,
+}: DesktopFolderProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const wpImgRef = useRef<HTMLImageElement | null>(null)
   const renderDesktopRef = useRef<((syncBackdrop?: boolean) => void) | null>(null)
@@ -319,10 +323,7 @@ export function DesktopFolder({ wallpaperSrc = wallpaper }: DesktopFolderProps) 
 
     const initW = window.innerWidth
     const initGridLeft = getRightGridAnchorX(initW)
-    const itemDefs: Omit<DesktopItem, 'x' | 'y'>[] = [
-      { id: 'mac-dock', kind: 'folder', name: 'mac-dock', meta: '6 items' },
-      { id: 'liquid-glass', kind: 'folder', name: 'Liquid Glass', meta: '12 items' },
-    ]
+    const itemDefs: Omit<DesktopItem, 'x' | 'y'>[] = []
     const items: DesktopItem[] = itemDefs.map((def, i) => ({
       ...def,
       x: initGridLeft + (i % 2) * COL_STEP,
@@ -568,5 +569,15 @@ export function DesktopFolder({ wallpaperSrc = wallpaper }: DesktopFolderProps) 
     }
   }, [])
 
-  return <canvas ref={canvasRef} className="desktop-wallpaper" />
+  return (
+    <canvas
+      ref={canvasRef}
+      className="desktop-wallpaper"
+      onDoubleClick={(e) => onOpenContextMenu?.({ x: e.clientX, y: e.clientY })}
+      onContextMenu={(e) => {
+        e.preventDefault()
+        onOpenContextMenu?.({ x: e.clientX, y: e.clientY })
+      }}
+    />
+  )
 }

@@ -5,6 +5,7 @@ import { MacStartup } from './components/boot/MacStartup'
 import { FinderApp } from './components/apps/finder/FinderApp'
 import { SettingsApp } from './components/apps/settings/SettingsApp'
 import { TerminalApp } from './components/apps/terminal/TerminalApp'
+import { DesktopContextMenu } from './components/desktop/DesktopContextMenu'
 import { DesktopFolder } from './components/desktop/DesktopFolder'
 import { Dock, type MinimizedDockWindow } from './components/dock/Dock'
 import { TopBar } from './components/top bar/TopBar'
@@ -45,6 +46,7 @@ function App() {
   const [windows, setWindows] = useState<Record<AppId, AppWindowEntry>>(INITIAL_WINDOWS)
   const [focusedApp, setFocusedApp] = useState<AppId>('finder')
   const [wallpaperSrc, setWallpaperSrc] = useState<string>(defaultWallpaper)
+  const [contextMenuPos, setContextMenuPos] = useState<{ x: number; y: number } | null>(null)
 
   const openApps = (Object.keys(windows) as AppId[]).filter(
     (id) => windows[id].state !== 'closed',
@@ -107,7 +109,17 @@ function App() {
 
   return (
     <main className="macos-desktop">
-      <DesktopFolder wallpaperSrc={wallpaperSrc} />
+      <DesktopFolder
+        wallpaperSrc={wallpaperSrc}
+        onOpenContextMenu={setContextMenuPos}
+      />
+      {contextMenuPos && (
+        <DesktopContextMenu
+          position={contextMenuPos}
+          onClose={() => setContextMenuPos(null)}
+          onChangeWallpaper={() => openOrRestore('settings')}
+        />
+      )}
       <TopBar onOpenApp={handleDockAppClick} />
       <CalendarWidget />
       <RemindersWidget />

@@ -42,7 +42,7 @@ function isAppId(name: string): name is AppId {
 }
 
 function App() {
-  const [booted, setBooted] = useState(true)
+  const [booted, setBooted] = useState(false)
   const [windows, setWindows] = useState<Record<AppId, AppWindowEntry>>(INITIAL_WINDOWS)
   const [focusedApp, setFocusedApp] = useState<AppId>('finder')
   const [wallpaperSrc, setWallpaperSrc] = useState<string>(defaultWallpaper)

@@ -8,6 +8,10 @@ import { TerminalApp } from './components/apps/terminal/TerminalApp'
 import { DesktopContextMenu } from './components/desktop/DesktopContextMenu'
 import { DesktopFolder } from './components/desktop/DesktopFolder'
 import { Dock, type MinimizedDockWindow } from './components/dock/Dock'
+import {
+  NotificationBanner,
+  type NotificationData,
+} from './components/notification/NotificationBanner'
 import { TopBar } from './components/top bar/TopBar'
 import { CalendarWidget } from './components/widgets/CalendarWidget'
 import { RemindersWidget } from './components/widgets/RemindersWidget'
@@ -37,6 +41,35 @@ const APP_LABELS: Record<AppId, string> = {
   settings: 'System Settings',
 }
 
+const OTHER_APP_LABELS: Record<string, string> = {
+  appstore: 'App Store',
+  safari: 'Safari',
+  chrome: 'Google Chrome',
+  whatsapp: 'WhatsApp',
+  mirroring: 'iPhone Mirroring',
+  facetime: 'FaceTime',
+  notes: 'Notes',
+  mail: 'Mail',
+  clock: 'Clock',
+  xcode: 'Xcode',
+  messages: 'Messages',
+  phone: 'Phone',
+  music: 'Music',
+  photos: 'Photos',
+  calendar: 'Calendar',
+  maps: 'Maps',
+  preview: 'Preview',
+  reminders: 'Reminders',
+  voicememos: 'Voice Memos',
+  weather: 'Weather',
+  freeform: 'Freeform',
+  passwords: 'Passwords',
+  shortcuts: 'Shortcuts',
+  tv: 'TV',
+  quicktime: 'QuickTime Player',
+  trash: 'Trash',
+}
+
 function isAppId(name: string): name is AppId {
   return name === 'finder' || name === 'terminal' || name === 'calculator' || name === 'settings'
 }
@@ -47,6 +80,7 @@ function App() {
   const [focusedApp, setFocusedApp] = useState<AppId>('finder')
   const [wallpaperSrc, setWallpaperSrc] = useState<string>(defaultWallpaper)
   const [contextMenuPos, setContextMenuPos] = useState<{ x: number; y: number } | null>(null)
+  const [notification, setNotification] = useState<NotificationData | null>(null)
 
   const openApps = (Object.keys(windows) as AppId[]).filter(
     (id) => windows[id].state !== 'closed',
@@ -76,7 +110,15 @@ function App() {
   const handleDockAppClick = (appName: string) => {
     if (isAppId(appName)) {
       openOrRestore(appName)
+      return
     }
+    const title = OTHER_APP_LABELS[appName] ?? appName
+    setNotification({
+      id: Date.now(),
+      appId: appName,
+      title,
+      message: 'This app is not built yet.',
+    })
   }
 
   const handleRestoreWindow = (windowId: string) => {
@@ -121,6 +163,10 @@ function App() {
         />
       )}
       <TopBar onOpenApp={handleDockAppClick} />
+      <NotificationBanner
+        notification={notification}
+        onDismiss={() => setNotification(null)}
+      />
       <CalendarWidget />
       <RemindersWidget />
       <FinderApp {...makeHandlers('finder')} />

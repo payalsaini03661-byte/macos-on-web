@@ -31,6 +31,9 @@ const fragmentSource = `
   uniform float u_hasTex;
   uniform float u_tintStrength;
   uniform float u_darkCard;
+  uniform float u_borderBoost;
+  uniform float u_glowBoost;
+  uniform float u_blurMix;
   
   float rawShape(vec2 p, vec2 halfBox, float r) {
     if (halfBox.y < 0.01) {
@@ -117,7 +120,7 @@ const fragmentSource = `
     vec3 V = vec3(0.0, 0.0, 1.0);
 
     // 3. Real Backdrop Blur + Snell's Law Curved-Rim Refraction
-    vec3 bgBlurred = sampleBgBlurred(fragCSS, 3.6);
+    vec3 bgBlurred = mix(sampleBgTex(fragCSS), sampleBgBlurred(fragCSS, 3.6), u_blurMix);
 
     // Outward normal in CSS coordinates (p.y was negated)
     vec2 n2dCSS = vec2(n2d.x, -n2d.y);
@@ -137,9 +140,9 @@ const fragmentSource = `
     vec2 offB = (rayB.xy / max(abs(rayB.z), 0.35)) * glassThickness;
 
     vec3 bgRefracted = vec3(
-      sampleBgBlurred(fragCSS + offR, 2.4).r,
-      sampleBgBlurred(fragCSS + offG, 2.4).g,
-      sampleBgBlurred(fragCSS + offB, 2.4).b
+      mix(sampleBgTex(fragCSS + offR).r, sampleBgBlurred(fragCSS + offR, 2.4).r, u_blurMix),
+      mix(sampleBgTex(fragCSS + offG).g, sampleBgBlurred(fragCSS + offG, 2.4).g, u_blurMix),
+      mix(sampleBgTex(fragCSS + offB).b, sampleBgBlurred(fragCSS + offB, 2.4).b, u_blurMix)
     );
 
     // 4. Unified Glass Shading (adaptive tint derived from underneath color)
@@ -184,7 +187,7 @@ const fragmentSource = `
     float brightFade = 0.52 * smoothstep(0.65, 1.0, bgLuma);
     float dynamicVis = clamp(0.95 - darkSoften - brightFade + 0.08 * bgSat, 0.40, 1.0);
     float borderOpacity = mix(0.22, 0.44, pureWhiteFactor) * dynamicVis * mix(0.65, 1.0, tipFade);
-    float borderAlpha = whiteOuter * whiteInner * borderOpacity * rimAppear;
+    float borderAlpha = whiteOuter * whiteInner * borderOpacity * rimAppear * u_borderBoost;
 
     vec3 hueBoosted = clamp(bgRimSample + (bgRimSample - vec3(bgLuma)) * 0.18, 0.0, 1.0);
     vec3 borderColor = hueBoosted + (vec3(0.76) - hueBoosted) * mix(0.40, 0.60, pureWhiteFactor);
@@ -195,7 +198,7 @@ const fragmentSource = `
     float innerDist = min(dist, 0.0);
     float tightFeather = exp(innerDist * 0.45) * 0.154;
     float softWash = exp(innerDist * 0.14) * 0.112;
-    float rimGlow = (tightFeather + softWash) * bodyMask * centerMask * dynamicVis * bodyAppear * 0.35;
+    float rimGlow = (tightFeather + softWash) * bodyMask * centerMask * dynamicVis * bodyAppear * 0.35 * u_glowBoost;
 
     // 6. Outer Black Arc (outer layer of double border: strongest at left/right center,
     //    starts tapering smoothly far before the top/bottom center while staying visible behind white)
@@ -436,6 +439,9 @@ function initRenderer(preferredCanvas, layer = "overlay") {
       hasTex: gl.getUniformLocation(program, "u_hasTex"),
       tintStrength: gl.getUniformLocation(program, "u_tintStrength"),
       darkCard: gl.getUniformLocation(program, "u_darkCard"),
+      borderBoost: gl.getUniformLocation(program, "u_borderBoost"),
+      glowBoost: gl.getUniformLocation(program, "u_glowBoost"),
+      blurMix: gl.getUniformLocation(program, "u_blurMix"),
     },
   };
 
@@ -615,6 +621,9 @@ function renderLayer(layerKey) {
       gl.uniform1f(locs.scale, scale);
       gl.uniform1f(locs.tintStrength, inst._tintStrength);
       gl.uniform1f(locs.darkCard, inst._darkCard);
+      gl.uniform1f(locs.borderBoost, inst._borderBoost);
+      gl.uniform1f(locs.glowBoost, inst._glowBoost);
+      gl.uniform1f(locs.blurMix, inst._blurMix);
       gl.scissor(sx1, sy1, sw, sh);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
@@ -793,8 +802,13 @@ export function createGlassCard(options = {}) {
     _visible: options.visible !== false,
     _tintStrength: typeof options.tintStrength === "number" ? options.tintStrength : 1.0,
     _darkCard: options.darkCard ? 1.0 : 0.0,
+    _borderBoost: typeof options.borderBoost === "number" ? options.borderBoost : 1.0,
+    _glowBoost: typeof options.glowBoost === "number" ? options.glowBoost : 1.0,
+    _blurMix: typeof options.blurMix === "number" ? options.blurMix : 1.0,
     _reverseZoom: Boolean(options.reverseZoom),
+    _clampEnabled: options.clamp !== false,
     _clamp() {
+      if (!this._clampEnabled) return;
       const halfW = this._width * 0.5;
       const halfH = this._height * 0.5;
       this._pos.x = Math.min(Math.max(this._pos.x, halfW), Math.max(halfW, window.innerWidth - halfW));

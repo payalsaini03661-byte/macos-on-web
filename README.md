@@ -54,18 +54,9 @@ A macOS desktop experience built for the browser using React, TypeScript, CSS, W
         └── top bar/                  # TopBar, Spotlight, Control Center, and menu popovers
 ```
 
-## Getting Started
 
-```bash
-npm install
-npm run dev
-```
+## Disclaimer
 
-## Scripts
+This is a non-commercial, open-source weekend project created solely for educational, experimental, and UI recreation purposes. It is **not affiliated with, endorsed by, or associated with Apple Inc.**
 
-```bash
-npm run dev      # Start Vite development server
-npm run build    # Type-check with tsc and build for production
-npm run lint     # Run oxlint
-npm run preview  # Preview the production build locally
-```
+Apple, macOS, Finder, Spotlight, App Store, and all related names, logos, icons, sounds, wallpapers, and visual designs are the trademarks and property of **Apple Inc.** All rights belong to their respective owners.

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import defaultWallpaper from '../wallpaper.png'
+import defaultWallpaper from '../wallpaper/wallpaper3.png'
 import { CalculatorApp } from './components/apps/calculator/CalculatorApp'
 import { MacStartup } from './components/boot/MacStartup'
 import { FinderApp } from './components/apps/finder/FinderApp'

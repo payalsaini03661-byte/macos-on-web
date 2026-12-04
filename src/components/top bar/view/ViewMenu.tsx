@@ -58,6 +58,7 @@ export function ViewMenu({ anchorLeft }: ViewMenuProps) {
       y: pos.y,
       initialAnim: 0,
       draggable: false,
+      tintStrength: 0.9,
     })
 
     card.element.classList.add('view-menu-card')

@@ -22,7 +22,7 @@ import {
   Tag,
   Users,
 } from 'lucide-react'
-import wallpaper from '../../../../wallpaper.png'
+import wallpaper from '../../../../wallpaper/wallpaper.png'
 import { createGenieAnimator, type GenieAnimator, type GenieRect } from '../../dock/genie.js'
 import './FinderApp.css'
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import wallpaper from '../../../wallpaper.png'
+import wallpaper from '../../../wallpaper/wallpaper.png'
 import { setDesktopCanvas } from '../../desktop-canvas'
 
 const COL_W = 128
@@ -302,17 +302,11 @@ export function DesktopFolder({
   onOpenContextMenu,
 }: DesktopFolderProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const wpImgRef = useRef<HTMLImageElement | null>(null)
-  const renderDesktopRef = useRef<((syncBackdrop?: boolean) => void) | null>(null)
+  const changeWallpaperRef = useRef<((nextSrc: string) => void) | null>(null)
   const initialWallpaperRef = useRef(wallpaperSrc)
 
   useEffect(() => {
-    const img = wpImgRef.current
-    if (!img) return
-    img.src = wallpaperSrc
-    if (img.complete && img.naturalWidth > 0) {
-      renderDesktopRef.current?.(true)
-    }
+    changeWallpaperRef.current?.(wallpaperSrc)
   }, [wallpaperSrc])
 
   useEffect(() => {
@@ -352,8 +346,13 @@ export function DesktopFolder({
     } | null = null
     let settleRafId: number | null = null
 
-    const wpImg = new Image()
-    wpImgRef.current = wpImg
+    let wpImg = new Image()
+    let prevWpImg: HTMLImageElement | null = null
+    let fadeRafId: number | null = null
+    let fadeAlpha = 1
+    let activeSrc = initialWallpaperRef.current
+    const FADE_DURATION_MS = 800
+
     const thumbImgs = [wallpaper].map((src) => {
       const im = new Image()
       im.onload = () => renderDesktop(true)
@@ -374,7 +373,15 @@ export function DesktopFolder({
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-      drawCoverImage(ctx, wpImg, w, h)
+      if (prevWpImg && prevWpImg.complete && prevWpImg.naturalWidth && fadeAlpha < 1) {
+        drawCoverImage(ctx, prevWpImg, w, h)
+        ctx.save()
+        ctx.globalAlpha = fadeAlpha
+        drawCoverImage(ctx, wpImg, w, h)
+        ctx.restore()
+      } else {
+        drawCoverImage(ctx, wpImg, w, h)
+      }
 
       for (const item of items) {
         if (dragState?.isDragging && dragState.id === item.id) {
@@ -401,7 +408,58 @@ export function DesktopFolder({
         setDesktopCanvas(canvas)
       }
     }
-    renderDesktopRef.current = renderDesktop
+
+    const cancelFade = () => {
+      if (fadeRafId !== null) {
+        cancelAnimationFrame(fadeRafId)
+        fadeRafId = null
+      }
+    }
+
+    changeWallpaperRef.current = (nextSrc: string) => {
+      if (nextSrc === activeSrc) return
+      activeSrc = nextSrc
+      cancelFade()
+
+      if (wpImg.complete && wpImg.naturalWidth > 0) {
+        prevWpImg = wpImg
+      }
+
+      const nextImg = new Image()
+      wpImg = nextImg
+      fadeAlpha = 0
+
+      const startFade = () => {
+        if (wpImg !== nextImg) return
+        if (!prevWpImg) {
+          fadeAlpha = 1
+          renderDesktop(true)
+          return
+        }
+        const startTime = performance.now()
+        const step = (now: number) => {
+          if (wpImg !== nextImg) return
+          const t = Math.min(1, (now - startTime) / FADE_DURATION_MS)
+          fadeAlpha = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+          if (t < 1) {
+            renderDesktop(false)
+            fadeRafId = requestAnimationFrame(step)
+          } else {
+            prevWpImg = null
+            fadeAlpha = 1
+            fadeRafId = null
+            renderDesktop(true)
+          }
+        }
+        fadeRafId = requestAnimationFrame(step)
+      }
+
+      nextImg.onload = startFade
+      nextImg.src = nextSrc
+      if (nextImg.complete && nextImg.naturalWidth > 0) {
+        startFade()
+      }
+    }
 
     const hitTestItem = (clientX: number, clientY: number) => {
       for (let i = items.length - 1; i >= 0; i--) {
@@ -561,6 +619,8 @@ export function DesktopFolder({
 
     return () => {
       cancelSettle()
+      cancelFade()
+      changeWallpaperRef.current = null
       canvas.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('pointerup', finishDrag)

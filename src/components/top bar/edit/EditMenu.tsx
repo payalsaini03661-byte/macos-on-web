@@ -64,6 +64,7 @@ export function EditMenu({ anchorLeft }: EditMenuProps) {
       y: pos.y,
       initialAnim: 0,
       draggable: false,
+      tintStrength: 0.9,
     })
 
     card.element.classList.add('edit-menu-card')

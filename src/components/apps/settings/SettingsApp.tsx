@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Image as ImageIcon, Monitor, Palette, Sliders, Upload } from 'lucide-react'
-import wallpaper from '../../../../wallpaper.png'
+import wallpaper from '../../../../wallpaper/wallpaper.png'
+import wallpaper2 from '../../../../wallpaper/wallpaper2.jpg'
+import wallpaper3 from '../../../../wallpaper/wallpaper3.png'
+import wallpaper4 from '../../../../wallpaper/wallpaper4.jpg'
 import { createGenieAnimator, type GenieAnimator, type GenieRect } from '../../dock/genie.js'
 import './SettingsApp.css'
 
@@ -13,7 +16,10 @@ type WallpaperItem = {
 }
 
 const DEFAULT_WALLPAPERS: WallpaperItem[] = [
+  { id: 'wallpaper2', name: 'wallpaper2.jpg', src: wallpaper2 },
   { id: 'horizon', name: 'horizon.png', src: wallpaper },
+  { id: 'wallpaper3', name: 'wallpaper3.png', src: wallpaper3 },
+  { id: 'wallpaper4', name: 'wallpaper4.jpg', src: wallpaper4 },
 ]
 
 function getMinimizeTargetRect() {

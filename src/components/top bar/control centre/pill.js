@@ -20,6 +20,8 @@ const fragmentSource = `
   uniform float u_dpr;
   uniform vec2 u_center;
   uniform vec2 u_size;
+  uniform float u_radius;
+  uniform float u_borderSpan;
   uniform float u_anim;
   uniform float u_scale;
   uniform sampler2D u_bgTex;
@@ -28,24 +30,28 @@ const fragmentSource = `
   uniform vec2 u_viewportCSS;
   uniform float u_hasTex;
 
-  float rawCapsule(vec2 p, float halfStraight, float r) {
-    float x = abs(p.x) - halfStraight;
-    float k = 14.0 * smoothstep(0.0, 12.0, halfStraight);
-    float qx = 0.5 * (x + sqrt(x * x + k * k));
-    return length(vec2(qx, p.y)) - r;
+  float rawShape(vec2 p, vec2 halfBox, float r) {
+    if (halfBox.y < 0.01) {
+      float x = abs(p.x) - halfBox.x;
+      float k = 14.0 * smoothstep(0.0, 12.0, halfBox.x);
+      float qx = 0.5 * (x + sqrt(x * x + k * k));
+      return length(vec2(qx, p.y)) - r;
+    }
+    vec2 d = abs(p) - halfBox;
+    return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;
   }
 
-  vec2 capsuleGrad(vec2 p, float halfStraight, float r) {
+  vec2 shapeGrad(vec2 p, vec2 halfBox, float r) {
     float e = 0.05;
     return vec2(
-      rawCapsule(p + vec2(e, 0.0), halfStraight, r) - rawCapsule(p - vec2(e, 0.0), halfStraight, r),
-      rawCapsule(p + vec2(0.0, e), halfStraight, r) - rawCapsule(p - vec2(0.0, e), halfStraight, r)
+      rawShape(p + vec2(e, 0.0), halfBox, r) - rawShape(p - vec2(e, 0.0), halfBox, r),
+      rawShape(p + vec2(0.0, e), halfBox, r) - rawShape(p - vec2(0.0, e), halfBox, r)
     ) / (2.0 * e);
   }
 
-  float capsuleSDF(vec2 p, float halfStraight, float r) {
-    float f = rawCapsule(p, halfStraight, r);
-    vec2 grad = capsuleGrad(p, halfStraight, r);
+  float shapeSDF(vec2 p, vec2 halfBox, float r) {
+    float f = rawShape(p, halfBox, r);
+    vec2 grad = shapeGrad(p, halfBox, r);
     return f / max(length(grad), 1e-4);
   }
 
@@ -85,19 +91,20 @@ const fragmentSource = `
     float lensForm = smoothstep(0.0, 0.35, u_anim);
 
     vec2 size = u_size * u_scale;
-    float r = size.y * 0.5;
-    float halfStraight = max(size.x * 0.5 - r, 0.0);
+    float r = u_radius > 0.0 ? clamp(u_radius * u_scale, 1.0, min(size.x, size.y) * 0.5) : size.y * 0.5;
+    vec2 halfBox = max(size * 0.5 - r, vec2(0.0));
+    float halfStraight = halfBox.x;
 
-    float dist = capsuleSDF(p, halfStraight, r);
+    float dist = shapeSDF(p, halfBox, r);
     float aa = 1.0 / u_dpr;
 
     // 1. Subtle, Tight Shadow Layer (underneath pill)
-    float shadowDist = capsuleSDF(p + vec2(0.0, 3.0), halfStraight, r);
+    float shadowDist = shapeSDF(p + vec2(0.0, 3.0), halfBox, r);
     float shadow = exp(-max(shadowDist, 0.0) * 0.16) * 0.10;
     float outsideMask = smoothstep(-aa * 0.5, aa * 0.5, dist);
 
     // 2. Tight 3D Lens Normal for Crisp Glass Rim
-    vec2 grad = capsuleGrad(p, halfStraight, r);
+    vec2 grad = shapeGrad(p, halfBox, r);
     float gLen = length(grad);
     vec2 n2d = gLen > 1e-4 ? grad / gLen : vec2(0.0, 1.0);
 
@@ -170,8 +177,11 @@ const fragmentSource = `
     float whiteOuter = 1.0 - smoothstep(-0.55 - aa * 0.5, -0.55 + aa * 0.5, dist);
     float whiteInner = smoothstep(-0.55 - borderWidth - aa * 0.5, -0.55 - borderWidth + aa * 0.5, dist);
     float focusSpan = max(halfStraight, r * 0.6);
-    float centerFocus = exp(-(p.x * p.x) / (2.0 * pow(focusSpan * 1.02, 2.0)));
+    float centerFocus = exp(-(p.x * p.x) / (2.0 * pow(focusSpan * 1.02 * u_borderSpan, 2.0)));
     float pureWhiteFactor = centerFocus * pow(whiteArc, 1.2);
+    float horizMask = u_borderSpan < 0.999
+      ? 1.0 - smoothstep(size.x * 0.5 * u_borderSpan * 0.72, size.x * 0.5 * u_borderSpan, abs(p.x))
+      : 1.0;
 
     // Dynamic border color, opacity & intensity: smooth across dark and bright regions
     vec3 bgRimSample = mix(bgBlurred, bgRefracted, 0.35);
@@ -186,7 +196,7 @@ const fragmentSource = `
 
     // Balanced adaptive opacity & intensity without blowing out over bright folders
     float dynamicVis = clamp(0.74 - 0.14 * darkRegion - 0.18 * brightRegion + 0.10 * satWeight, 0.48, 0.86);
-    float borderOpacity = mix(0.20, 0.585, pureWhiteFactor) * dynamicVis * tipFade;
+    float borderOpacity = mix(0.20, 0.585, pureWhiteFactor) * dynamicVis * tipFade * horizMask;
     float borderAlpha = whiteOuter * whiteInner * borderOpacity * rimAppear;
 
     // Sensitive backdrop-adaptive hue + contrast-driven luminance lift
@@ -433,6 +443,8 @@ function initRenderer(preferredCanvas) {
       dpr: gl.getUniformLocation(program, "u_dpr"),
       center: gl.getUniformLocation(program, "u_center"),
       size: gl.getUniformLocation(program, "u_size"),
+      radius: gl.getUniformLocation(program, "u_radius"),
+      borderSpan: gl.getUniformLocation(program, "u_borderSpan"),
       anim: gl.getUniformLocation(program, "u_anim"),
       scale: gl.getUniformLocation(program, "u_scale"),
       bgTex: gl.getUniformLocation(program, "u_bgTex"),
@@ -594,6 +606,8 @@ function renderAll() {
     if (sw > 0 && sh > 0) {
       gl.uniform2f(locs.center, x, y);
       gl.uniform2f(locs.size, w, h);
+      gl.uniform1f(locs.radius, inst._radius);
+      gl.uniform1f(locs.borderSpan, inst._borderSpan);
       gl.uniform1f(locs.anim, anim);
       gl.uniform1f(locs.scale, scale);
       gl.scissor(sx1, sy1, sw, sh);
@@ -751,6 +765,8 @@ export function createPill(options = {}) {
   const state = {
     _width: dims.width,
     _height: dims.height,
+    _radius: typeof options.radius === "number" ? options.radius : -1,
+    _borderSpan: typeof options.borderSpan === "number" ? options.borderSpan : 1.0,
     _pos: loadInitialPos(),
     _animProgress: typeof options.initialAnim === "number" ? options.initialAnim : 1,
     _animFrameId: null,
@@ -775,6 +791,9 @@ export function createPill(options = {}) {
   };
 
   state._clamp();
+  if (state._radius > 0) {
+    element.style.borderRadius = `${state._radius}px`;
+  }
 
   function applyLayoutScale() {
     const s = state._height / DEFAULT_HEIGHT;
@@ -818,6 +837,9 @@ export function createPill(options = {}) {
     if (typeof props.x === "number") state._pos.x = props.x;
     if (typeof props.y === "number") state._pos.y = props.y;
     state._clamp();
+  if (state._radius > 0) {
+    element.style.borderRadius = `${state._radius}px`;
+  }
 
     if (props.text !== undefined) {
       if (props.text === null) {
@@ -975,6 +997,9 @@ export function createPill(options = {}) {
     state._pos.x = e.clientX - dragOffsetX;
     state._pos.y = e.clientY - dragOffsetY;
     state._clamp();
+  if (state._radius > 0) {
+    element.style.borderRadius = `${state._radius}px`;
+  }
     renderAll();
   }
 

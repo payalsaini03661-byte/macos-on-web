@@ -20,6 +20,8 @@ export function createPill(options: {
   title: string
   status: string
   size: { width: number; height: number }
+  radius?: number
+  borderSpan?: number
   icon: string | null
   x: number
   y: number

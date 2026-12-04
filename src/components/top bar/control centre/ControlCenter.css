@@ -273,6 +273,7 @@
   font-weight: 600;
   color: rgba(255, 255, 255, 0.95);
   line-height: 1.1;
+  padding-left: 6px;
 }
 
 .cc-slider-row {

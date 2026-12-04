@@ -4,6 +4,7 @@ import wallpaper from '../../../../wallpaper/wallpaper.png'
 import wallpaper2 from '../../../../wallpaper/wallpaper2.jpg'
 import wallpaper3 from '../../../../wallpaper/wallpaper3.png'
 import wallpaper4 from '../../../../wallpaper/wallpaper4.jpg'
+import wallpaper5 from '../../../../wallpaper/wallpaper5.png'
 import { createGenieAnimator, type GenieAnimator, type GenieRect } from '../../dock/genie.js'
 import './SettingsApp.css'
 
@@ -20,6 +21,7 @@ const DEFAULT_WALLPAPERS: WallpaperItem[] = [
   { id: 'horizon', name: 'horizon.png', src: wallpaper },
   { id: 'wallpaper3', name: 'wallpaper3.png', src: wallpaper3 },
   { id: 'wallpaper4', name: 'wallpaper4.jpg', src: wallpaper4 },
+  { id: 'wallpaper5', name: 'wallpaper5.png', src: wallpaper5 },
 ]
 
 function getMinimizeTargetRect() {
